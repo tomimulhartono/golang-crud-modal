@@ -1,0 +1,62 @@
+<div class="modal-dialog">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h5 class="modal-title" id="modalMahasiswaLabel">{{ .title }}</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <form action="/mahasiswa/store" id="form-mahasiswa" method="POST">
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label" for="txt_fullname">Fullname</label>
+          <input
+            type="text"
+            id="txt_fullname"
+            name="txt_fullname"
+            class="form-control"
+            value="{{ .mahasiswa.FullName }}"
+          />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="txt_gender">Gender</label>
+          <select id="txt_gender" name="txt_gender" class="form-select">
+            <option {{ if eq .mahasiswa.Gender `M` }}selected{{ end }} value="M">Male</option>
+            <option {{ if eq .mahasiswa.Gender `F` }}selected{{ end }} value="F">Female</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="txt_birthplace">Birthplace</label>
+          <input
+            type="text"
+            id="txt_birthplace"
+            name="txt_birthplace"
+            class="form-control"
+            value="{{ .mahasiswa.Birthplace }}"
+          />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="txt_birthdate">Birthdate</label>
+          <input
+            type="date"
+            id="txt_birthdate"
+            name="txt_birthdate"
+            class="form-control"
+            value="{{ .mahasiswa.Birthdate }}"
+          />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="txt_address">Address</label>
+          <textarea id="txt_address" name="txt_address" class="form-control">{{ .mahasiswa.Address }}</textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        {{ if .mahasiswa.ID }}
+        <input type="hidden" name="txt_id" value="{{ .mahasiswa.ID }}" />
+        {{ end }}
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">
+          {{ if .mahasiswa.ID }}Edit Data{{ else }}Submit Data{{ end }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

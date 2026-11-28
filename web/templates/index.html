@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+    />
+    <title>Golang CRUD Modal</title>
+  </head>
+  <body>
+    <div class="container mt-5">
+      <button type="button" class="btn btn-primary add-mahasiswa">Add Data</button>
+
+      <div
+        class="modal fade"
+        id="modalMahasiswa"
+        tabindex="-1"
+        aria-labelledby="modalMahasiswaLabel"
+        aria-hidden="true"
+      ></div>
+
+      <table class="table mt-3">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fullname</th>
+            <th>M/F</th>
+            <th>Birthplace, Birthdate</th>
+            <th>Address</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ .data }}
+        </tbody>
+      </table>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const modalEl = document.getElementById("modalMahasiswa");
+      const modal = new bootstrap.Modal(modalEl);
+      const tbody = document.querySelector("tbody");
+
+      async function openForm(id) {
+        const url = id ? `/mahasiswa/get_form?id=${encodeURIComponent(id)}` : "/mahasiswa/get_form";
+        const res = await fetch(url);
+        modalEl.innerHTML = await res.text();
+        modal.show();
+      }
+
+      async function postForm(url, body) {
+        const res = await fetch(url, { method: "POST", body: new URLSearchParams(body) });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || res.statusText);
+        return json;
+      }
+
+      document.addEventListener("click", async (e) => {
+        if (e.target.closest(".add-mahasiswa")) {
+          openForm();
+        }
+
+        const edit = e.target.closest(".edit-mahasiswa");
+        if (edit) {
+          openForm(edit.dataset.id);
+        }
+
+        const del = e.target.closest(".delete-mahasiswa");
+        if (del && confirm("Apakah Anda yakin ingin menghapus data?")) {
+          try {
+            const response = await postForm("/mahasiswa/delete", { id: del.dataset.id });
+            alert(response.message);
+            tbody.innerHTML = response.data;
+          } catch (err) {
+            console.error(err);
+          }
+        }
+      });
+
+      document.addEventListener("submit", async (e) => {
+        if (e.target.id !== "form-mahasiswa") return;
+        e.preventDefault();
+        try {
+          const response = await postForm(e.target.action, new FormData(e.target));
+          tbody.innerHTML = response.data;
+          alert(response.message);
+          modal.hide();
+        } catch (err) {
+          console.error(err);
+        }
+      });
+    </script>
+  </body>
+</html>
