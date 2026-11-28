@@ -41,13 +41,17 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
     <script>
       const modalEl = document.getElementById("modalMahasiswa");
-      const modal = new bootstrap.Modal(modalEl);
       const tbody = document.querySelector("tbody");
+      let modal = null;
 
       async function openForm(id) {
         const url = id ? `/mahasiswa/get_form?id=${encodeURIComponent(id)}` : "/mahasiswa/get_form";
         const res = await fetch(url);
         modalEl.innerHTML = await res.text();
+        // Bootstrap caches .modal-dialog when the instance is created, and the
+        // dialog is replaced on every load, so recreate the instance each time.
+        modal?.dispose();
+        modal = new bootstrap.Modal(modalEl);
         modal.show();
       }
 
